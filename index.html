@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Glass Shop</title>
+
+<style>
+/* ================= RESET ================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a, #1e1b4b, #020617);
+  color: #e5e7eb;
+}
+
+/* ================= GLASS TOKEN ================= */
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  border-radius: 16px;
+}
+
+/* ================= NAVBAR ================= */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 16px;
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav h1 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+nav ul {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+nav a {
+  text-decoration: none;
+  color: #e5e7eb;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+
+nav a:hover {
+  opacity: 1;
+}
+
+/* ================= HERO ================= */
+.hero {
+  margin: 40px 16px;
+  padding: 50px 30px;
+  text-align: center;
+}
+
+.hero h2 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  opacity: 0.85;
+  max-width: 600px;
+  margin: auto;
+}
+
+/* ================= SECTION ================= */
+section {
+  margin: 40px 16px;
+}
+
+section h3 {
+  margin-bottom: 20px;
+  font-size: 1.4rem;
+}
+
+/* ================= PRODUCTS ================= */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+.product-image {
+  width: 100%;
+  height: 140px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #334155, #1e293b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.product-card h4 {
+  font-size: 1rem;
+}
+
+.price {
+  font-weight: 600;
+}
+
+.product-card button {
+  margin-top: auto;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(99,102,241,0.8);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.product-card button:hover {
+  background: rgba(99,102,241,1);
+}
+
+/* ================= CART ================= */
+.cart {
+  padding: 20px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  gap: 10px;
+}
+
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.cart-item span {
+  font-size: 0.9rem;
+}
+
+.cart-item button {
+  border: none;
+  background: rgba(239,68,68,0.8);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cart-item button:hover {
+  background: rgba(239,68,68,1);
+}
+
+.cart-summary {
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 600px) {
+  nav ul {
+    gap: 12px;
+  }
+  .hero h2 {
+    font-size: 1.6rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="glass">
+  <h1>GlassShop</h1>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#produk">Produk</a></li>
+    <li><a href="#keranjang">Keranjang</a></li>
+  </ul>
+</nav>
+
+<!-- ================= HERO ================= -->
+<div id="home" class="hero glass">
+  <h2>Glassmorphism</h2>
+  <p>Menampilkan produk yang relevan untuk anda.</p>
+</div>
+
+<!-- ================= PRODUK ================= -->
+<section id="produk">
+  <h3>Produk</h3>
+  <div id="productList" class="products"></div>
+</section>
+
+<!-- ================= KERANJANG ================= -->
+<section id="keranjang">
+  <h3>Keranjang</h3>
+  <div class="cart glass">
+    <div id="cartItems"></div>
+    <div class="cart-summary">
+      Total: Rp <span id="cartTotal">0</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ================= DATA PRODUK ================= */
+const products = [
+  { id: 1, name: "Produk A", price: 10000 },
+  { id: 2, name: "Produk B", price: 15000 },
+  { id: 3, name: "Produk C", price: 20000 },
+  { id: 4, name: "Produk D", price: 25000 }
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+/* ================= RENDER PRODUK ================= */
+const productList = document.getElementById("productList");
+
+products.forEach(p => {
+  const card = document.createElement("div");
+  card.className = "product-card glass";
+  card.innerHTML = `
+    <div class="product-image">Image</div>
+    <h4>${p.name}</h4>
+    <div class="price">Rp ${p.price.toLocaleString()}</div>
+    <button onclick="addToCart(${p.id})">Tambah ke Keranjang</button>
+  `;
+  productList.appendChild(card);
+});
+
+/* ================= CART FUNCTION ================= */
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  cart.push(product);
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  saveCart();
+  renderCart();
+}
+
+function saveCart() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderCart() {
+  const cartItems = document.getElementById("cartItems");
+  const cartTotal = document.getElementById("cartTotal");
+  cartItems.innerHTML = "";
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price;
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      <span>${item.name} - Rp ${item.price.toLocaleString()}</span>
+      <button onclick="removeFromCart(${index})">Hapus</button>
+    `;
+    cartItems.appendChild(div);
+  });
+
+  cartTotal.textContent = total.toLocaleString();
+}
+
+/* ================= INIT ================= */
+renderCart();
+</script>
+
+</body>
+</html>
